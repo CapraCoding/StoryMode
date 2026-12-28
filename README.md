@@ -1,10 +1,57 @@
 # GTA VI Story Mode v1.0.0
 
-Script Luau para o **VISE** que deixa a história do GTA VI mais prática: um menu com as missões **disponíveis agora** no seu save e teleporte direto para o início de cada uma, além de chamar seu carro e voltar para casa para dormir.
+*Versão em português abaixo.*
 
-*English below.*
+A Luau script for **VISE** that makes GTA VI's story easier to play: a menu with the missions **currently available** in your save and a teleport to each mission's start, plus "call my car" and "go home to sleep".
+
+## Features
+
+- **Available missions:** only the missions the game marks as unlocked in your save. Main missions come first (story order), then optional ones. Pick one and you are teleported to its start. Missions with several start points let you choose one.
+- **Doesn't touch your progress:** the script only reads the story state and teleports. The mission starts normally at its marker.
+- **Call car** (free, no app, no money):
+  - *Call my car:* brings your character's car to a nearby street. Jason's default is the '70 Vapid Ganado. Sit in any car and pick **"Marcar este carro como meu"** (mark this car as mine) to use that one instead. It is saved per character.
+  - *Call last car:* brings the last vehicle you used.
+  - It never spawns a new car; it moves your existing one, mods included.
+- **Go home:** teleports you to the current chapter's safehouse, to sleep or save.
+
+## Controls
+
+| Action | Keyboard | Controller |
+|---|---|---|
+| Open / close menu | `Page Up` | Hold **D-pad left** + **Y** (Triangle on PS) |
+| Go to next main mission | `Page Down` | (from the menu) |
+| Navigate / select / back | Arrows / Enter / Esc | D-pad / A / B |
+
+## Requirements
+
+- GTA VI (Xbox Series build 1.0.2.1) running on **Vodka Continued** or **Larp More Better**, with **VISE** installed.
+- The **`vise-luau.asi`** plugin in `plugins`.
+- **`enable_luau_watch = true`** in `vise.ini`, otherwise scripts won't load.
+
+## Install
+
+1. Copy this package's `scripts` folder into the launcher folder (next to `vise.ini` and `vise_core.dll`), merging with the existing `scripts` folder.
+2. Start the game. Check `vise.log` for `GTA VI Story Mode v1.0.0: 136 missoes no catalogo`.
+
+## Notes
+
+- **Back up your saves** first.
+- Teleport works **on foot only** and is blocked **during a mission**.
+- Greyed missions ("SEM LOCAL") start from a phone call, an ATM or automatically, so they have no fixed start point.
+- A car that is far away or stored is not loaded by the game and can't be called.
+- Menu text is in Brazilian Portuguese.
+
+## Credits
+
+- Mission coordinates: **VISE menu** POI catalog, plus **LeonidaMap** (gamersky) map markers.
+- `scripts/lib/list_menu_helpers.luau`: from **VISE** (MIT, © 2026 letilav0), license in `licenses/`.
+- Mod by **CapraCoding**.
 
 ---
+
+# GTA VI Story Mode v1.0.0 (Português)
+
+Script Luau para o **VISE** que deixa a história do GTA VI mais prática: um menu com as missões **disponíveis agora** no seu save e teleporte direto para o início de cada uma, além de chamar seu carro e voltar para casa para dormir.
 
 ## Recursos
 
@@ -51,55 +98,6 @@ Script Luau para o **VISE** que deixa a história do GTA VI mais prática: um me
 - `scripts/lib/list_menu_helpers.luau`: do **VISE** (MIT, © 2026 letilav0). Licença em `licenses/`.
 - Lista de missões: comunidade do GTA VI.
 - Mod: **CapraCoding**.
-
----
-
-# GTA VI Story Mode v1.0.0 (English)
-
-A Luau script for **VISE** that makes GTA VI's story easier to play: a menu with the missions **currently available** in your save and a teleport to each mission's start, plus "call my car" and "go home to sleep".
-
-## Features
-
-- **Available missions:** only the missions the game marks as unlocked in your save. Main missions come first (story order), then optional ones. Pick one and you are teleported to its start. Missions with several start points let you choose one.
-- **Doesn't touch your progress:** the script only reads the story state and teleports. The mission starts normally at its marker.
-- **Call car** (free, no app, no money):
-  - *Call my car:* brings your character's car to a nearby street. Jason's default is the '70 Vapid Ganado. Sit in any car and pick **"Marcar este carro como meu"** (mark this car as mine) to use that one instead. It is saved per character.
-  - *Call last car:* brings the last vehicle you used.
-  - It never spawns a new car; it moves your existing one, mods included.
-- **Go home:** teleports you to the current chapter's safehouse, to sleep or save.
-
-## Controls
-
-| Action | Keyboard | Controller |
-|---|---|---|
-| Open / close menu | `Page Up` | Hold **D-pad left** + **Y** (Triangle on PS) |
-| Go to next main mission | `Page Down` | (from the menu) |
-| Navigate / select / back | Arrows / Enter / Esc | D-pad / A / B |
-
-## Requirements
-
-- GTA VI (Xbox Series build 1.0.2.1) running on **Vodka Continued** or **Larp More Better**, with **VISE** installed.
-- The **`vise-luau.asi`** plugin in `plugins`.
-- **`enable_luau_watch = true`** in `vise.ini`, otherwise scripts won't load.
-
-## Install
-
-1. Copy this package's `scripts` folder into the launcher folder (next to `vise.ini` and `vise_core.dll`), merging with the existing `scripts` folder.
-2. Start the game. Check `vise.log` for `GTA VI Story Mode v1.0.0: 136 missoes no catalogo`.
-
-## Notes
-
-- **Back up your saves** first.
-- Teleport works **on foot only** and is blocked **during a mission**.
-- Greyed missions ("SEM LOCAL") start from a phone call, an ATM or automatically, so they have no fixed start point.
-- A car that is far away or stored is not loaded by the game and can't be called.
-- Menu text is in Brazilian Portuguese.
-
-## Credits
-
-- Mission coordinates: **VISE menu** POI catalog, plus **LeonidaMap** (gamersky) map markers.
-- `scripts/lib/list_menu_helpers.luau`: from **VISE** (MIT, © 2026 letilav0), license in `licenses/`.
-- Mod by **CapraCoding**.
 
 ---
 
