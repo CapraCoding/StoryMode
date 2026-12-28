@@ -1,9 +1,13 @@
 # GTA VI Story Mode v1.1.1
 
-*Versão em português abaixo.*
+> **Want to replay the story but don't feel like crossing the whole map again? Use Story Mode and jump straight into your missions.**
 
 A Luau script for **VISE** that makes GTA VI's story easier to play: a menu with the missions **currently available** in your save and a teleport to each mission's start, plus "call my car" and "go home to sleep".
 
+---
+☕ **[BUY ME A COFFEE](https://buymeacoffee.com/marcelohcoe)**
+
+You can buy me a coffee to support and keep developing GTA VI Story Mode. Remember, the mod is free and will always remain free!
 ## Features
 
 - **Available missions:** only the missions the game marks as unlocked in your save. Main missions come first (story order), then optional ones. Pick one and you are teleported to its start. Missions with several start points let you choose one.
