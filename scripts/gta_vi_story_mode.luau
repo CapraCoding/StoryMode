@@ -1,5 +1,5 @@
 --!nonstrict
--- GTA VI Story Mode v1.0.0 - missoes disponiveis, chamar carro e ir para casa
+-- GTA VI Story Mode v1.1.1 - missoes disponiveis, chamar carro e ir para casa
 -- Autor: CapraCoding | Requer: VISE + vise-luau.asi (Vodka Continued ou Larp More Better)
 --
 --   PAGEUP              abre o menu (teclado)
@@ -183,12 +183,662 @@ local M = {
 
 -- Casas (esconderijos) de cada capitulo, para dormir/salvar
 local HOMES = {
-    { c = 1, name = "CASA DO JASON (CAP. 1)", p = { -2351.3, -5523.4, 6.0 } },
-    { c = 2, name = "MOTEL EM PORT GELLHORN (CAP. 2)", p = { -5366.9, 3480.4, 66.8 } },
-    { c = 3, name = "APARTAMENTO EM VICE CITY (CAP. 3)", p = { -475.1, 1236.5, 7.4 } },
-    { c = 4, name = "CASA EM OCEAN BEACH (CAP. 4)", p = { 1953.4, 1573.6, 4.5 } },
-    { c = 5, name = "COBERTURA (CAP. 5)", p = { -7.6, -918.3, 183.4 } },
+    { c = 1, key = "home1", p = { -2351.3, -5523.4, 6.0 } },
+    { c = 2, key = "home2", p = { -5366.9, 3480.4, 66.8 } },
+    { c = 3, key = "home3", p = { -475.1, 1236.5, 7.4 } },
+    { c = 4, key = "home4", p = { 1953.4, 1573.6, 4.5 } },
+    { c = 5, key = "home5", p = { -7.6, -918.3, 183.4 } },
 }
+
+local TEXT = {
+    ["en"] = {
+        call_car = "Call car",
+        mark = "Mark this car as mine",
+        my_car = "Call my car",
+        last_car = "Call last car",
+        home = "Go home: %s",
+        home_unknown = "Go home (unknown chapter)",
+        none = "No missions available right now",
+        noloc = "%s (no location)",
+        opt = "Opt: %s",
+        next_page = "Next page (%d/%d)",
+        prev_page = "Previous page (%d/%d)",
+        close = "Close",
+        back = "Back",
+        point = "%s - point %d",
+        home1 = "Jason's house (Ch. 1)",
+        home2 = "Port Gellhorn motel (Ch. 2)",
+        home3 = "Vice City apartment (Ch. 3)",
+        home4 = "Ocean Beach house (Ch. 4)",
+        home5 = "Penthouse (Ch. 5)",
+        no_fixed = "No fixed location for %s.",
+        in_mission = "Finish or quit the current mission before teleporting.",
+        no_ped = "Character not available right now.",
+        switching = "Character switch in progress, try again.",
+        leave_vehicle = "Get out of the vehicle to teleport (use 'Call car' afterwards).",
+        going = "Going to: %s",
+        going_point = "Going to: %s (point %d/%d)",
+        tp_cancel = "Teleport cancelled.",
+        car_busy = "A car is already on its way.",
+        car_driver = "Someone is driving that car right now.",
+        bringing_mine = "Bringing your car...",
+        bringing_last = "Bringing your last car...",
+        in_vehicle = "You are already in a vehicle.",
+        my_car_missing = "Your car isn't loaded in the world right now (too far or stored). Go to it once, or mark another car as yours.",
+        last_missing = "The last car you used no longer exists.",
+        no_road = "Couldn't find a free street nearby. Move closer to a road and try again.",
+        mine_arrived = "Your car is on the street next to you.",
+        last_arrived = "Your last car is on the street next to you.",
+        mark_enter = "Get in the car you want to mark as yours.",
+        mark_fail = "Couldn't read this car's model.",
+        mark_done = "This is now this character's car. 'Call my car' will bring it.",
+        menu_error = "Couldn't open the list: %s",
+        no_story = "This VISE version doesn't report story missions (vise.story unavailable).",
+        not_ready_menu = "The game hasn't reported the missions yet (wait for the save to load).",
+        not_ready = "The game hasn't reported the missions yet. Wait for the save to load and try again.",
+        no_main = "No main mission with a location available right now.",
+        blocked = "This option has no fixed location / is unavailable.",
+        no_lib = "Menu unavailable (scripts/lib/list_menu_helpers.luau is missing).",
+    },
+    ["pt"] = {
+        call_car = "Chamar carro",
+        mark = "Marcar este carro como meu",
+        my_car = "Chamar meu carro",
+        last_car = "Chamar o último carro",
+        home = "Ir para casa: %s",
+        home_unknown = "Ir para casa (capítulo desconhecido)",
+        none = "Nenhuma missão disponível agora",
+        noloc = "%s (sem local)",
+        opt = "Opc: %s",
+        next_page = "Próxima página (%d/%d)",
+        prev_page = "Página anterior (%d/%d)",
+        close = "Fechar",
+        back = "Voltar",
+        point = "%s - ponto %d",
+        home1 = "Casa do Jason (Cap. 1)",
+        home2 = "Motel em Port Gellhorn (Cap. 2)",
+        home3 = "Apartamento em Vice City (Cap. 3)",
+        home4 = "Casa em Ocean Beach (Cap. 4)",
+        home5 = "Cobertura (Cap. 5)",
+        no_fixed = "Sem local fixo para %s.",
+        in_mission = "Termine ou saia da missão atual antes de teleportar.",
+        no_ped = "Personagem indisponível agora.",
+        switching = "Troca de personagem em andamento, tente de novo.",
+        leave_vehicle = "Saia do veículo para teleportar (use 'Chamar carro' depois).",
+        going = "Indo para: %s",
+        going_point = "Indo para: %s (ponto %d/%d)",
+        tp_cancel = "Teleporte cancelado.",
+        car_busy = "Já tem um carro a caminho.",
+        car_driver = "Tem alguém dirigindo esse carro agora.",
+        bringing_mine = "Trazendo seu carro...",
+        bringing_last = "Trazendo o último carro...",
+        in_vehicle = "Você já está em um veículo.",
+        my_car_missing = "Seu carro não está carregado no mundo agora (longe ou guardado). Vá até ele uma vez, ou marque outro carro como seu.",
+        last_missing = "O último carro que você usou não existe mais.",
+        no_road = "Não achei uma rua livre aqui perto. Vá para perto de uma rua e tente de novo.",
+        mine_arrived = "Seu carro está na rua ao lado.",
+        last_arrived = "O último carro está na rua ao lado.",
+        mark_enter = "Entre no carro que você quer marcar como seu.",
+        mark_fail = "Não consegui ler o modelo deste carro.",
+        mark_done = "Este agora é o carro deste personagem. 'Chamar meu carro' vai trazer ele.",
+        menu_error = "Erro ao abrir a lista: %s",
+        no_story = "Este VISE não informa as missões da história (vise.story indisponível).",
+        not_ready_menu = "O jogo ainda não informou as missões (espere o save carregar).",
+        not_ready = "O jogo ainda não informou as missões. Espere o save carregar e tente de novo.",
+        no_main = "Nenhuma missão principal com local disponível agora.",
+        blocked = "Essa opção não tem local fixo / está indisponível.",
+        no_lib = "Menu indisponível (falta scripts/lib/list_menu_helpers.luau).",
+    },
+    ["es"] = {
+        call_car = "Llamar coche",
+        mark = "Marcar este coche como mío",
+        my_car = "Llamar a mi coche",
+        last_car = "Llamar al último coche",
+        home = "Ir a casa: %s",
+        home_unknown = "Ir a casa (capítulo desconocido)",
+        none = "No hay misiones disponibles ahora",
+        noloc = "%s (sin ubicación)",
+        opt = "Opc: %s",
+        next_page = "Página siguiente (%d/%d)",
+        prev_page = "Página anterior (%d/%d)",
+        close = "Cerrar",
+        back = "Volver",
+        point = "%s - punto %d",
+        home1 = "Casa de Jason (Cap. 1)",
+        home2 = "Motel en Port Gellhorn (Cap. 2)",
+        home3 = "Apartamento en Vice City (Cap. 3)",
+        home4 = "Casa en Ocean Beach (Cap. 4)",
+        home5 = "Ático (Cap. 5)",
+        no_fixed = "Sin ubicación fija para %s.",
+        in_mission = "Termina o abandona la misión actual antes de teletransportarte.",
+        no_ped = "Personaje no disponible ahora.",
+        switching = "Cambio de personaje en curso, inténtalo de nuevo.",
+        leave_vehicle = "Bájate del vehículo para teletransportarte (usa 'Llamar coche' después).",
+        going = "Yendo a: %s",
+        going_point = "Yendo a: %s (punto %d/%d)",
+        tp_cancel = "Teletransporte cancelado.",
+        car_busy = "Ya hay un coche en camino.",
+        car_driver = "Alguien está conduciendo ese coche ahora.",
+        bringing_mine = "Trayendo tu coche...",
+        bringing_last = "Trayendo el último coche...",
+        in_vehicle = "Ya estás en un vehículo.",
+        my_car_missing = "Tu coche no está cargado en el mundo ahora (lejos o guardado). Ve hasta él una vez o marca otro coche como tuyo.",
+        last_missing = "El último coche que usaste ya no existe.",
+        no_road = "No encontré una calle libre cerca. Acércate a una carretera e inténtalo de nuevo.",
+        mine_arrived = "Tu coche está en la calle de al lado.",
+        last_arrived = "El último coche está en la calle de al lado.",
+        mark_enter = "Sube al coche que quieres marcar como tuyo.",
+        mark_fail = "No pude leer el modelo de este coche.",
+        mark_done = "Ahora este es el coche de este personaje. 'Llamar a mi coche' lo traerá.",
+        menu_error = "Error al abrir la lista: %s",
+        no_story = "Este VISE no informa las misiones de la historia (vise.story no disponible).",
+        not_ready_menu = "El juego aún no ha informado las misiones (espera a que cargue la partida).",
+        not_ready = "El juego aún no ha informado las misiones. Espera a que cargue la partida e inténtalo de nuevo.",
+        no_main = "No hay ninguna misión principal con ubicación disponible ahora.",
+        blocked = "Esta opción no tiene ubicación fija / no está disponible.",
+        no_lib = "Menú no disponible (falta scripts/lib/list_menu_helpers.luau).",
+    },
+    ["fr"] = {
+        call_car = "Appeler une voiture",
+        mark = "Marquer cette voiture comme la mienne",
+        my_car = "Appeler ma voiture",
+        last_car = "Appeler la dernière voiture",
+        home = "Rentrer : %s",
+        home_unknown = "Rentrer (chapitre inconnu)",
+        none = "Aucune mission disponible pour l'instant",
+        noloc = "%s (sans lieu)",
+        opt = "Opt : %s",
+        next_page = "Page suivante (%d/%d)",
+        prev_page = "Page précédente (%d/%d)",
+        close = "Fermer",
+        back = "Retour",
+        point = "%s - point %d",
+        home1 = "Maison de Jason (Ch. 1)",
+        home2 = "Motel de Port Gellhorn (Ch. 2)",
+        home3 = "Appartement à Vice City (Ch. 3)",
+        home4 = "Maison à Ocean Beach (Ch. 4)",
+        home5 = "Penthouse (Ch. 5)",
+        no_fixed = "Pas de lieu fixe pour %s.",
+        in_mission = "Terminez ou quittez la mission en cours avant de vous téléporter.",
+        no_ped = "Personnage indisponible pour l'instant.",
+        switching = "Changement de personnage en cours, réessayez.",
+        leave_vehicle = "Sortez du véhicule pour vous téléporter (utilisez 'Appeler une voiture' ensuite).",
+        going = "Direction : %s",
+        going_point = "Direction : %s (point %d/%d)",
+        tp_cancel = "Téléportation annulée.",
+        car_busy = "Une voiture est déjà en route.",
+        car_driver = "Quelqu'un conduit cette voiture en ce moment.",
+        bringing_mine = "Votre voiture arrive...",
+        bringing_last = "La dernière voiture arrive...",
+        in_vehicle = "Vous êtes déjà dans un véhicule.",
+        my_car_missing = "Votre voiture n'est pas chargée dans le monde (trop loin ou rangée). Allez-y une fois, ou marquez une autre voiture comme la vôtre.",
+        last_missing = "La dernière voiture utilisée n'existe plus.",
+        no_road = "Aucune rue libre à proximité. Approchez-vous d'une route et réessayez.",
+        mine_arrived = "Votre voiture est dans la rue à côté.",
+        last_arrived = "La dernière voiture est dans la rue à côté.",
+        mark_enter = "Montez dans la voiture que vous voulez marquer comme la vôtre.",
+        mark_fail = "Impossible de lire le modèle de cette voiture.",
+        mark_done = "C'est maintenant la voiture de ce personnage. 'Appeler ma voiture' l'amènera.",
+        menu_error = "Impossible d'ouvrir la liste : %s",
+        no_story = "Cette version de VISE n'indique pas les missions de l'histoire (vise.story indisponible).",
+        not_ready_menu = "Le jeu n'a pas encore indiqué les missions (attendez le chargement de la sauvegarde).",
+        not_ready = "Le jeu n'a pas encore indiqué les missions. Attendez le chargement de la sauvegarde et réessayez.",
+        no_main = "Aucune mission principale avec un lieu disponible pour l'instant.",
+        blocked = "Cette option n'a pas de lieu fixe / est indisponible.",
+        no_lib = "Menu indisponible (scripts/lib/list_menu_helpers.luau manquant).",
+    },
+    ["de"] = {
+        call_car = "Auto rufen",
+        mark = "Dieses Auto als meins markieren",
+        my_car = "Mein Auto rufen",
+        last_car = "Letztes Auto rufen",
+        home = "Nach Hause: %s",
+        home_unknown = "Nach Hause (Kapitel unbekannt)",
+        none = "Gerade keine Missionen verfügbar",
+        noloc = "%s (kein Ort)",
+        opt = "Opt: %s",
+        next_page = "Nächste Seite (%d/%d)",
+        prev_page = "Vorherige Seite (%d/%d)",
+        close = "Schließen",
+        back = "Zurück",
+        point = "%s - Punkt %d",
+        home1 = "Jasons Haus (Kap. 1)",
+        home2 = "Motel in Port Gellhorn (Kap. 2)",
+        home3 = "Wohnung in Vice City (Kap. 3)",
+        home4 = "Haus in Ocean Beach (Kap. 4)",
+        home5 = "Penthouse (Kap. 5)",
+        no_fixed = "Kein fester Ort für %s.",
+        in_mission = "Beende oder verlasse die aktuelle Mission, bevor du dich teleportierst.",
+        no_ped = "Figur gerade nicht verfügbar.",
+        switching = "Figurenwechsel läuft, versuch es noch einmal.",
+        leave_vehicle = "Steig aus dem Fahrzeug aus, um dich zu teleportieren (danach 'Auto rufen' nutzen).",
+        going = "Unterwegs zu: %s",
+        going_point = "Unterwegs zu: %s (Punkt %d/%d)",
+        tp_cancel = "Teleport abgebrochen.",
+        car_busy = "Ein Auto ist schon unterwegs.",
+        car_driver = "Gerade fährt jemand dieses Auto.",
+        bringing_mine = "Dein Auto kommt...",
+        bringing_last = "Das letzte Auto kommt...",
+        in_vehicle = "Du sitzt bereits in einem Fahrzeug.",
+        my_car_missing = "Dein Auto ist gerade nicht in der Welt geladen (zu weit weg oder abgestellt). Geh einmal hin oder markiere ein anderes Auto als deins.",
+        last_missing = "Das zuletzt benutzte Auto existiert nicht mehr.",
+        no_road = "Keine freie Straße in der Nähe gefunden. Geh näher an eine Straße und versuch es erneut.",
+        mine_arrived = "Dein Auto steht auf der Straße nebenan.",
+        last_arrived = "Das letzte Auto steht auf der Straße nebenan.",
+        mark_enter = "Steig in das Auto, das du als deins markieren willst.",
+        mark_fail = "Das Modell dieses Autos konnte nicht gelesen werden.",
+        mark_done = "Das ist jetzt das Auto dieser Figur. 'Mein Auto rufen' bringt es her.",
+        menu_error = "Liste konnte nicht geöffnet werden: %s",
+        no_story = "Diese VISE-Version meldet keine Story-Missionen (vise.story nicht verfügbar).",
+        not_ready_menu = "Das Spiel hat die Missionen noch nicht gemeldet (warte, bis der Spielstand geladen ist).",
+        not_ready = "Das Spiel hat die Missionen noch nicht gemeldet. Warte, bis der Spielstand geladen ist, und versuch es erneut.",
+        no_main = "Gerade keine Hauptmission mit Ort verfügbar.",
+        blocked = "Diese Option hat keinen festen Ort / ist nicht verfügbar.",
+        no_lib = "Menü nicht verfügbar (scripts/lib/list_menu_helpers.luau fehlt).",
+    },
+    ["it"] = {
+        call_car = "Chiama auto",
+        mark = "Segna quest'auto come mia",
+        my_car = "Chiama la mia auto",
+        last_car = "Chiama l'ultima auto",
+        home = "Torna a casa: %s",
+        home_unknown = "Torna a casa (capitolo sconosciuto)",
+        none = "Nessuna missione disponibile ora",
+        noloc = "%s (senza luogo)",
+        opt = "Opz: %s",
+        next_page = "Pagina successiva (%d/%d)",
+        prev_page = "Pagina precedente (%d/%d)",
+        close = "Chiudi",
+        back = "Indietro",
+        point = "%s - punto %d",
+        home1 = "Casa di Jason (Cap. 1)",
+        home2 = "Motel a Port Gellhorn (Cap. 2)",
+        home3 = "Appartamento a Vice City (Cap. 3)",
+        home4 = "Casa a Ocean Beach (Cap. 4)",
+        home5 = "Attico (Cap. 5)",
+        no_fixed = "Nessun luogo fisso per %s.",
+        in_mission = "Completa o abbandona la missione in corso prima di teletrasportarti.",
+        no_ped = "Personaggio non disponibile ora.",
+        switching = "Cambio personaggio in corso, riprova.",
+        leave_vehicle = "Scendi dal veicolo per teletrasportarti (poi usa 'Chiama auto').",
+        going = "Verso: %s",
+        going_point = "Verso: %s (punto %d/%d)",
+        tp_cancel = "Teletrasporto annullato.",
+        car_busy = "Un'auto è già in arrivo.",
+        car_driver = "Qualcuno sta guidando quell'auto in questo momento.",
+        bringing_mine = "Arriva la tua auto...",
+        bringing_last = "Arriva l'ultima auto...",
+        in_vehicle = "Sei già su un veicolo.",
+        my_car_missing = "La tua auto non è caricata nel mondo ora (troppo lontana o parcheggiata). Raggiungila una volta, o segna un'altra auto come tua.",
+        last_missing = "L'ultima auto che hai usato non esiste più.",
+        no_road = "Nessuna strada libera qui vicino. Avvicinati a una strada e riprova.",
+        mine_arrived = "La tua auto è nella strada accanto.",
+        last_arrived = "L'ultima auto è nella strada accanto.",
+        mark_enter = "Sali sull'auto che vuoi segnare come tua.",
+        mark_fail = "Impossibile leggere il modello di quest'auto.",
+        mark_done = "Ora questa è l'auto di questo personaggio. 'Chiama la mia auto' la porterà qui.",
+        menu_error = "Impossibile aprire l'elenco: %s",
+        no_story = "Questa versione di VISE non indica le missioni della storia (vise.story non disponibile).",
+        not_ready_menu = "Il gioco non ha ancora indicato le missioni (attendi il caricamento del salvataggio).",
+        not_ready = "Il gioco non ha ancora indicato le missioni. Attendi il caricamento del salvataggio e riprova.",
+        no_main = "Nessuna missione principale con un luogo disponibile ora.",
+        blocked = "Questa opzione non ha un luogo fisso / non è disponibile.",
+        no_lib = "Menu non disponibile (manca scripts/lib/list_menu_helpers.luau).",
+    },
+    ["pl"] = {
+        call_car = "Wezwij auto",
+        mark = "Oznacz to auto jako moje",
+        my_car = "Wezwij moje auto",
+        last_car = "Wezwij ostatnie auto",
+        home = "Do domu: %s",
+        home_unknown = "Do domu (nieznany rozdział)",
+        none = "Brak dostępnych misji",
+        noloc = "%s (brak miejsca)",
+        opt = "Opc: %s",
+        next_page = "Następna strona (%d/%d)",
+        prev_page = "Poprzednia strona (%d/%d)",
+        close = "Zamknij",
+        back = "Wróć",
+        point = "%s - punkt %d",
+        home1 = "Dom Jasona (Rozdz. 1)",
+        home2 = "Motel w Port Gellhorn (Rozdz. 2)",
+        home3 = "Mieszkanie w Vice City (Rozdz. 3)",
+        home4 = "Dom w Ocean Beach (Rozdz. 4)",
+        home5 = "Penthouse (Rozdz. 5)",
+        no_fixed = "Brak stałego miejsca dla %s.",
+        in_mission = "Ukończ lub przerwij bieżącą misję przed teleportacją.",
+        no_ped = "Postać jest teraz niedostępna.",
+        switching = "Trwa zmiana postaci, spróbuj ponownie.",
+        leave_vehicle = "Wysiądź z pojazdu, aby się teleportować (potem użyj 'Wezwij auto').",
+        going = "Cel: %s",
+        going_point = "Cel: %s (punkt %d/%d)",
+        tp_cancel = "Teleportacja anulowana.",
+        car_busy = "Auto jest już w drodze.",
+        car_driver = "Ktoś teraz prowadzi to auto.",
+        bringing_mine = "Twoje auto jedzie...",
+        bringing_last = "Ostatnie auto jedzie...",
+        in_vehicle = "Już jesteś w pojeździe.",
+        my_car_missing = "Twoje auto nie jest teraz wczytane w świecie (za daleko lub w garażu). Podejdź do niego raz albo oznacz inne auto jako swoje.",
+        last_missing = "Ostatnie użyte auto już nie istnieje.",
+        no_road = "Nie znaleziono wolnej ulicy w pobliżu. Podejdź bliżej drogi i spróbuj ponownie.",
+        mine_arrived = "Twoje auto stoi na ulicy obok.",
+        last_arrived = "Ostatnie auto stoi na ulicy obok.",
+        mark_enter = "Wsiądź do auta, które chcesz oznaczyć jako swoje.",
+        mark_fail = "Nie udało się odczytać modelu tego auta.",
+        mark_done = "To jest teraz auto tej postaci. 'Wezwij moje auto' je przyprowadzi.",
+        menu_error = "Nie udało się otworzyć listy: %s",
+        no_story = "Ta wersja VISE nie podaje misji fabularnych (vise.story niedostępne).",
+        not_ready_menu = "Gra jeszcze nie podała misji (poczekaj na wczytanie zapisu).",
+        not_ready = "Gra jeszcze nie podała misji. Poczekaj na wczytanie zapisu i spróbuj ponownie.",
+        no_main = "Brak dostępnej misji głównej z miejscem.",
+        blocked = "Ta opcja nie ma stałego miejsca / jest niedostępna.",
+        no_lib = "Menu niedostępne (brak scripts/lib/list_menu_helpers.luau).",
+    },
+    ["ru"] = {
+        call_car = "Вызвать машину",
+        mark = "Отметить эту машину как мою",
+        my_car = "Вызвать мою машину",
+        last_car = "Вызвать последнюю машину",
+        home = "Домой: %s",
+        home_unknown = "Домой (глава неизвестна)",
+        none = "Сейчас нет доступных миссий",
+        noloc = "%s (нет места)",
+        opt = "Доп.: %s",
+        next_page = "Следующая страница (%d/%d)",
+        prev_page = "Предыдущая страница (%d/%d)",
+        close = "Закрыть",
+        back = "Назад",
+        point = "%s - точка %d",
+        home1 = "Дом Джейсона (гл. 1)",
+        home2 = "Мотель в Порт-Геллхорне (гл. 2)",
+        home3 = "Квартира в Вайс-Сити (гл. 3)",
+        home4 = "Дом в Оушен-Бич (гл. 4)",
+        home5 = "Пентхаус (гл. 5)",
+        no_fixed = "Для «%s» нет постоянного места.",
+        in_mission = "Завершите или покиньте текущую миссию перед телепортом.",
+        no_ped = "Персонаж сейчас недоступен.",
+        switching = "Идёт смена персонажа, попробуйте ещё раз.",
+        leave_vehicle = "Выйдите из транспорта, чтобы телепортироваться (потом используйте «Вызвать машину»).",
+        going = "Направляемся: %s",
+        going_point = "Направляемся: %s (точка %d/%d)",
+        tp_cancel = "Телепорт отменён.",
+        car_busy = "Машина уже едет.",
+        car_driver = "Этой машиной сейчас кто-то управляет.",
+        bringing_mine = "Ваша машина едет...",
+        bringing_last = "Последняя машина едет...",
+        in_vehicle = "Вы уже в транспорте.",
+        my_car_missing = "Ваша машина сейчас не загружена в мире (далеко или в гараже). Подойдите к ней один раз или отметьте другую машину как свою.",
+        last_missing = "Последней использованной машины больше нет.",
+        no_road = "Поблизости нет свободной улицы. Подойдите ближе к дороге и попробуйте снова.",
+        mine_arrived = "Ваша машина на соседней улице.",
+        last_arrived = "Последняя машина на соседней улице.",
+        mark_enter = "Сядьте в машину, которую хотите отметить как свою.",
+        mark_fail = "Не удалось определить модель машины.",
+        mark_done = "Теперь это машина этого персонажа. «Вызвать мою машину» пригонит её.",
+        menu_error = "Не удалось открыть список: %s",
+        no_story = "Эта версия VISE не сообщает сюжетные миссии (vise.story недоступен).",
+        not_ready_menu = "Игра ещё не сообщила миссии (дождитесь загрузки сохранения).",
+        not_ready = "Игра ещё не сообщила миссии. Дождитесь загрузки сохранения и попробуйте снова.",
+        no_main = "Сейчас нет доступной основной миссии с местом.",
+        blocked = "У этого пункта нет постоянного места / он недоступен.",
+        no_lib = "Меню недоступно (нет scripts/lib/list_menu_helpers.luau).",
+    },
+    ["ja"] = {
+        call_car = "車を呼ぶ",
+        mark = "この車を自分の車に設定",
+        my_car = "自分の車を呼ぶ",
+        last_car = "最後に乗った車を呼ぶ",
+        home = "家に帰る：%s",
+        home_unknown = "家に帰る（チャプター不明）",
+        none = "現在利用できるミッションはありません",
+        noloc = "%s（場所なし）",
+        opt = "任意：%s",
+        next_page = "次のページ (%d/%d)",
+        prev_page = "前のページ (%d/%d)",
+        close = "閉じる",
+        back = "戻る",
+        point = "%s - 地点 %d",
+        home1 = "ジェイソンの家（第1章）",
+        home2 = "ポート・ゲルホーンのモーテル（第2章）",
+        home3 = "バイスシティのアパート（第3章）",
+        home4 = "オーシャンビーチの家（第4章）",
+        home5 = "ペントハウス（第5章）",
+        no_fixed = "%s には固定の場所がありません。",
+        in_mission = "テレポートする前に現在のミッションを完了または中断してください。",
+        no_ped = "現在キャラクターを利用できません。",
+        switching = "キャラクター切り替え中です。もう一度お試しください。",
+        leave_vehicle = "テレポートするには車両から降りてください（その後「車を呼ぶ」を使用）。",
+        going = "移動先：%s",
+        going_point = "移動先：%s（地点 %d/%d）",
+        tp_cancel = "テレポートをキャンセルしました。",
+        car_busy = "車はすでに向かっています。",
+        car_driver = "その車は今誰かが運転しています。",
+        bringing_mine = "自分の車を呼んでいます...",
+        bringing_last = "最後に乗った車を呼んでいます...",
+        in_vehicle = "すでに車両に乗っています。",
+        my_car_missing = "自分の車が現在ワールドに読み込まれていません（遠すぎるか保管中）。一度車のところへ行くか、別の車を自分の車に設定してください。",
+        last_missing = "最後に乗った車はもう存在しません。",
+        no_road = "近くに空いている道路が見つかりません。道路の近くに移動して再度お試しください。",
+        mine_arrived = "自分の車がすぐそばの道路にあります。",
+        last_arrived = "最後に乗った車がすぐそばの道路にあります。",
+        mark_enter = "自分の車に設定したい車に乗ってください。",
+        mark_fail = "この車のモデルを読み取れませんでした。",
+        mark_done = "この車をこのキャラクターの車に設定しました。「自分の車を呼ぶ」で呼べます。",
+        menu_error = "リストを開けませんでした：%s",
+        no_story = "このVISEはストーリーミッションを報告しません（vise.story が利用不可）。",
+        not_ready_menu = "ゲームがまだミッションを報告していません（セーブの読み込みを待ってください）。",
+        not_ready = "ゲームがまだミッションを報告していません。セーブの読み込みを待ってから再度お試しください。",
+        no_main = "現在、場所のあるメインミッションはありません。",
+        blocked = "この項目には固定の場所がないか、利用できません。",
+        no_lib = "メニューを利用できません（scripts/lib/list_menu_helpers.luau がありません）。",
+    },
+    ["ko"] = {
+        call_car = "차량 호출",
+        mark = "이 차를 내 차로 지정",
+        my_car = "내 차 호출",
+        last_car = "마지막 차량 호출",
+        home = "집으로: %s",
+        home_unknown = "집으로 (챕터 알 수 없음)",
+        none = "지금 진행할 수 있는 미션이 없습니다",
+        noloc = "%s (위치 없음)",
+        opt = "선택: %s",
+        next_page = "다음 페이지 (%d/%d)",
+        prev_page = "이전 페이지 (%d/%d)",
+        close = "닫기",
+        back = "뒤로",
+        point = "%s - 지점 %d",
+        home1 = "제이슨의 집 (1장)",
+        home2 = "포트 겔혼 모텔 (2장)",
+        home3 = "바이스 시티 아파트 (3장)",
+        home4 = "오션 비치 집 (4장)",
+        home5 = "펜트하우스 (5장)",
+        no_fixed = "%s에는 고정 위치가 없습니다.",
+        in_mission = "순간이동하기 전에 현재 미션을 완료하거나 중단하세요.",
+        no_ped = "지금은 캐릭터를 사용할 수 없습니다.",
+        switching = "캐릭터 전환 중입니다. 다시 시도하세요.",
+        leave_vehicle = "순간이동하려면 차량에서 내리세요 (그다음 '차량 호출' 사용).",
+        going = "이동 중: %s",
+        going_point = "이동 중: %s (지점 %d/%d)",
+        tp_cancel = "순간이동이 취소되었습니다.",
+        car_busy = "차량이 이미 오고 있습니다.",
+        car_driver = "지금 누군가 그 차를 운전하고 있습니다.",
+        bringing_mine = "내 차를 부르는 중...",
+        bringing_last = "마지막 차량을 부르는 중...",
+        in_vehicle = "이미 차량에 타고 있습니다.",
+        my_car_missing = "내 차가 지금 월드에 로드되어 있지 않습니다 (너무 멀거나 보관 중). 한 번 차로 가거나 다른 차를 내 차로 지정하세요.",
+        last_missing = "마지막으로 사용한 차량이 더 이상 존재하지 않습니다.",
+        no_road = "근처에 빈 도로가 없습니다. 도로 가까이 가서 다시 시도하세요.",
+        mine_arrived = "내 차가 옆 도로에 있습니다.",
+        last_arrived = "마지막 차량이 옆 도로에 있습니다.",
+        mark_enter = "내 차로 지정할 차에 타세요.",
+        mark_fail = "이 차의 모델을 읽을 수 없습니다.",
+        mark_done = "이제 이 차가 이 캐릭터의 차입니다. '내 차 호출'로 불러올 수 있습니다.",
+        menu_error = "목록을 열 수 없습니다: %s",
+        no_story = "이 VISE 버전은 스토리 미션을 알려주지 않습니다 (vise.story 사용 불가).",
+        not_ready_menu = "게임이 아직 미션을 알려주지 않았습니다 (세이브가 로드될 때까지 기다리세요).",
+        not_ready = "게임이 아직 미션을 알려주지 않았습니다. 세이브가 로드된 뒤 다시 시도하세요.",
+        no_main = "지금 위치가 있는 메인 미션이 없습니다.",
+        blocked = "이 항목은 고정 위치가 없거나 사용할 수 없습니다.",
+        no_lib = "메뉴를 사용할 수 없습니다 (scripts/lib/list_menu_helpers.luau 없음).",
+    },
+    ["zh-hans"] = {
+        call_car = "叫车",
+        mark = "将这辆车设为我的车",
+        my_car = "叫来我的车",
+        last_car = "叫来上一辆车",
+        home = "回家：%s",
+        home_unknown = "回家（章节未知）",
+        none = "当前没有可用任务",
+        noloc = "%s（无地点）",
+        opt = "可选：%s",
+        next_page = "下一页 (%d/%d)",
+        prev_page = "上一页 (%d/%d)",
+        close = "关闭",
+        back = "返回",
+        point = "%s - 地点 %d",
+        home1 = "杰森的房子（第1章）",
+        home2 = "盖尔霍恩港汽车旅馆（第2章）",
+        home3 = "罪恶都市公寓（第3章）",
+        home4 = "海洋海滩住宅（第4章）",
+        home5 = "顶层公寓（第5章）",
+        no_fixed = "%s 没有固定地点。",
+        in_mission = "传送前请先完成或退出当前任务。",
+        no_ped = "当前无法使用角色。",
+        switching = "正在切换角色，请重试。",
+        leave_vehicle = "请先下车再传送（之后可使用“叫车”）。",
+        going = "前往：%s",
+        going_point = "前往：%s（地点 %d/%d）",
+        tp_cancel = "传送已取消。",
+        car_busy = "已有车辆正在赶来。",
+        car_driver = "现在有人正在驾驶那辆车。",
+        bringing_mine = "正在叫来你的车...",
+        bringing_last = "正在叫来上一辆车...",
+        in_vehicle = "你已经在车上了。",
+        my_car_missing = "你的车当前未加载在世界中（太远或已停放）。请先去车那里一次，或将另一辆车设为你的车。",
+        last_missing = "你上一次使用的车辆已不存在。",
+        no_road = "附近找不到空闲的道路。请靠近道路后重试。",
+        mine_arrived = "你的车就在旁边的路上。",
+        last_arrived = "上一辆车就在旁边的路上。",
+        mark_enter = "请坐进你想设为自己车辆的车。",
+        mark_fail = "无法读取这辆车的型号。",
+        mark_done = "这辆车现在是该角色的车。“叫来我的车”会把它带来。",
+        menu_error = "无法打开列表：%s",
+        no_story = "此版本的 VISE 不提供剧情任务信息（vise.story 不可用）。",
+        not_ready_menu = "游戏尚未提供任务信息（请等待存档加载）。",
+        not_ready = "游戏尚未提供任务信息。请等待存档加载后重试。",
+        no_main = "当前没有带地点的主线任务。",
+        blocked = "此选项没有固定地点或不可用。",
+        no_lib = "菜单不可用（缺少 scripts/lib/list_menu_helpers.luau）。",
+    },
+    ["zh-hant"] = {
+        call_car = "叫車",
+        mark = "將這輛車設為我的車",
+        my_car = "叫來我的車",
+        last_car = "叫來上一輛車",
+        home = "回家：%s",
+        home_unknown = "回家（章節未知）",
+        none = "目前沒有可用任務",
+        noloc = "%s（無地點）",
+        opt = "可選：%s",
+        next_page = "下一頁 (%d/%d)",
+        prev_page = "上一頁 (%d/%d)",
+        close = "關閉",
+        back = "返回",
+        point = "%s - 地點 %d",
+        home1 = "傑森的房子（第1章）",
+        home2 = "蓋爾霍恩港汽車旅館（第2章）",
+        home3 = "罪惡城公寓（第3章）",
+        home4 = "海洋海灘住宅（第4章）",
+        home5 = "頂樓公寓（第5章）",
+        no_fixed = "%s 沒有固定地點。",
+        in_mission = "傳送前請先完成或退出目前任務。",
+        no_ped = "目前無法使用角色。",
+        switching = "正在切換角色，請重試。",
+        leave_vehicle = "請先下車再傳送（之後可使用「叫車」）。",
+        going = "前往：%s",
+        going_point = "前往：%s（地點 %d/%d）",
+        tp_cancel = "傳送已取消。",
+        car_busy = "已有車輛正在趕來。",
+        car_driver = "現在有人正在駕駛那輛車。",
+        bringing_mine = "正在叫來你的車...",
+        bringing_last = "正在叫來上一輛車...",
+        in_vehicle = "你已經在車上了。",
+        my_car_missing = "你的車目前未載入於世界中（太遠或已停放）。請先去車那裡一次，或將另一輛車設為你的車。",
+        last_missing = "你上一次使用的車輛已不存在。",
+        no_road = "附近找不到空的道路。請靠近道路後重試。",
+        mine_arrived = "你的車就在旁邊的路上。",
+        last_arrived = "上一輛車就在旁邊的路上。",
+        mark_enter = "請坐進你想設為自己車輛的車。",
+        mark_fail = "無法讀取這輛車的型號。",
+        mark_done = "這輛車現在是該角色的車。「叫來我的車」會把它帶來。",
+        menu_error = "無法開啟清單：%s",
+        no_story = "此版本的 VISE 不提供劇情任務資訊（vise.story 無法使用）。",
+        not_ready_menu = "遊戲尚未提供任務資訊（請等待存檔載入）。",
+        not_ready = "遊戲尚未提供任務資訊。請等待存檔載入後重試。",
+        no_main = "目前沒有帶地點的主線任務。",
+        blocked = "此選項沒有固定地點或無法使用。",
+        no_lib = "選單無法使用（缺少 scripts/lib/list_menu_helpers.luau）。",
+    },
+}
+local LOCALE_NAMES = {
+    ["en"] = { "en", "en-us", "en-gb", "en-au", "en-ca", "en-in", "en-ie", "en-nz", "en-za", "en-sg", "american", "english" },
+    ["pt"] = { "pt", "pt-br", "pt-pt", "portuguese", "brazilian" },
+    ["es"] = { "es", "es-es", "es-mx", "es-419", "es-ar", "es-co", "es-cl", "es-pe", "es-us", "es-ve", "spanish", "mexican" },
+    ["fr"] = { "fr", "fr-fr", "fr-ca", "fr-be", "fr-ch", "french" },
+    ["de"] = { "de", "de-de", "de-at", "de-ch", "german" },
+    ["it"] = { "it", "it-it", "it-ch", "italian" },
+    ["pl"] = { "pl", "pl-pl", "polish" },
+    ["ru"] = { "ru", "ru-ru", "russian" },
+    ["ja"] = { "ja", "ja-jp", "japanese" },
+    ["ko"] = { "ko", "ko-kr", "korean" },
+    ["zh-hans"] = { "zh", "zh-cn", "zh-hans", "zh-sg", "zh-hans-cn", "chs", "chinesesimp", "chinese_simplified" },
+    ["zh-hant"] = { "zh-tw", "zh-hant", "zh-hk", "zh-mo", "zh-hant-tw", "cht", "chinese", "chinese_traditional" },
+}
+
+-- idioma do jogo: LOCALIZATION::GET_CURRENT_LANGUAGE devolve o JOAAT do nome
+-- da localidade ("en", "pt-br", "fr-fr"...). Sem correspondencia: ingles.
+local function joaat(s: string): number
+    local h = 0
+    for i = 1, #s do
+        h = bit32.band(h + string.byte(string.lower(s), i), 0xFFFFFFFF)
+        h = bit32.band(h + bit32.lshift(h, 10), 0xFFFFFFFF)
+        h = bit32.bxor(h, bit32.rshift(h, 6))
+    end
+    h = bit32.band(h + bit32.lshift(h, 3), 0xFFFFFFFF)
+    h = bit32.bxor(h, bit32.rshift(h, 11))
+    h = bit32.band(h + bit32.lshift(h, 15), 0xFFFFFFFF)
+    return h
+end
+
+local LANG_BY_HASH = {}
+for lang, names in LOCALE_NAMES do
+    for _, n in names do LANG_BY_HASH[joaat(n)] = lang end
+end
+
+local LANG = "en"
+local lang_logged = nil
+-- le o idioma do jogo; chamado ao carregar e sempre que o menu abre,
+-- para acompanhar quando o jogador troca o idioma nas configuracoes
+local function detect_lang()
+    local ok, h = pcall(vise.native.call, "LOCALIZATION::GET_CURRENT_LANGUAGE", "->u32")
+    if ok and type(h) == "number" then
+        h = h % 4294967296
+        LANG = LANG_BY_HASH[h] or "en"
+        if lang_logged ~= h then
+            lang_logged = h
+            vise.log(string.format("GTA VI Story Mode: idioma do jogo 0x%08X -> %s", h, LANG))
+        end
+    elseif lang_logged ~= -1 then
+        lang_logged = -1
+        vise.log("GTA VI Story Mode: nao consegui ler o idioma do jogo, usando ingles")
+    end
+end
+
+local function tr(key: string, ...): string
+    local s = (TEXT[LANG] or TEXT.en)[key] or TEXT.en[key] or key
+    if select("#", ...) > 0 then return string.format(s, ...) end
+    return s
+end
 
 local function norm(s: string): string
     return (string.gsub(string.lower(s), "[^%a%d]", ""))
@@ -207,8 +857,7 @@ local function say(text)
 end
 
 local function label(m)
-    local t = if m.n then string.format("%d. %s", m.n, m.name) else ("OPC: " .. m.name)
-    return string.upper(t)
+    return if m.n then string.format("%d. %s", m.n, m.name) else tr("opt", m.name)
 end
 
 -- titulo de cada no de historia (266 nos, alguns sem titulo)
@@ -307,18 +956,18 @@ end
 
 local function start_warp(m, idx)
     local pt = m.p[idx or 1]
-    if not pt then say("Sem local fixo para " .. m.name) return end
-    if in_mission() then say("Termine ou saia da missao atual antes de teleportar.") return end
+    if not pt then say(tr("no_fixed", m.name)) return end
+    if in_mission() then say(tr("in_mission")) return end
     local ped = player_ped()
-    if not ped then say("Personagem indisponivel agora.") return end
+    if not ped then say(tr("no_ped")) return end
     local ok_sw, sw = pcall(vise.native.call, "STREAMING::IS_PLAYER_SWITCH_IN_PROGRESS", "->b")
-    if ok_sw and sw == true then say("Troca de personagem em andamento, tente de novo.") return end
+    if ok_sw and sw == true then say(tr("switching")) return end
     if warp.phase ~= "idle" then
         pcall(vise.native.call, "ENTITY::FREEZE_ENTITY_POSITION", "h,b->", warp.target, false)
         stop_streaming()
     end
     local okv, inveh = pcall(vise.native.call, "PED::IS_PED_IN_ANY_VEHICLE", "h,b->b", ped, false)
-    if okv and inveh == true then say("Saia do veiculo para teleportar (use 'Chamar meu carro' depois).") return end
+    if okv and inveh == true then say(tr("leave_vehicle")) return end
     local target, is_veh = ped, false
     warp = { phase = "streaming", target = target, veh = is_veh, x = pt[1], y = pt[2], z = pt[3],
              t = 0, ready = 0, settle = 0, m = m }
@@ -330,7 +979,7 @@ local function start_warp(m, idx)
     warp.scene = ok_l and st == true
     pcall(vise.native.call, "STREAMING::REQUEST_COLLISION_AT_COORD", "v3->", warp.x, warp.y, warp.z)
     if m.n and m.c then vise.storage.set("chapter", math.clamp(if m.c == 0 then 1 else m.c, 1, 5)) end
-    say("Indo para: " .. m.name .. (if #m.p > 1 then string.format(" (ponto %d/%d)", idx or 1, #m.p) else ""))
+    say(if #m.p > 1 then tr("going_point", m.name, idx or 1, #m.p) else tr("going", m.name))
 end
 
 local function tick_warp(dt)
@@ -338,7 +987,7 @@ local function tick_warp(dt)
     local tg = warp.target
     local ok_e, ex = pcall(vise.native.call, "ENTITY::DOES_ENTITY_EXIST", "h->b", tg)
     if not ok_e or ex ~= true then
-        stop_streaming(); warp = { phase = "idle" }; say("Teleporte cancelado.") return
+        stop_streaming(); warp = { phase = "idle" }; say(tr("tp_cancel")) return
     end
     if warp.phase == "streaming" then
         warp.t += dt
@@ -484,31 +1133,31 @@ local function find_my_car(ped)
 end
 
 local function bring(veh, what)
-    if car.phase ~= "idle" then say("Ja tem um carro a caminho.") return end
-    if not driver_free(veh) then say("Tem alguem dirigindo esse carro agora.") return end
+    if car.phase ~= "idle" then say(tr("car_busy")) return end
+    if not driver_free(veh) then say(tr("car_driver")) return end
     car = { phase = "road", veh = veh, batch = 0, t = 0, what = what }
-    say("Trazendo " .. what .. "...")
+    say(tr(if what == "last" then "bringing_last" else "bringing_mine"))
 end
 
 local function call_my_car()
     local ped = player_ped()
-    if not ped then say("Personagem indisponivel agora.") return end
-    if current_vehicle(ped) then say("Voce ja esta em um veiculo.") return end
+    if not ped then say(tr("no_ped")) return end
+    if current_vehicle(ped) then say(tr("in_vehicle")) return end
     local veh = find_my_car(ped)
     if not veh then
-        say("Seu carro nao esta carregado no mundo agora (longe ou guardado). Va ate ele uma vez, ou marque outro carro como seu.")
+        say(tr("my_car_missing"))
         return
     end
-    bring(veh, "seu carro")
+    bring(veh, "mine")
 end
 
 local function call_last_car()
     local ped = player_ped()
-    if not ped then say("Personagem indisponivel agora.") return end
-    if current_vehicle(ped) then say("Voce ja esta em um veiculo.") return end
+    if not ped then say(tr("no_ped")) return end
+    if current_vehicle(ped) then say(tr("in_vehicle")) return end
     local okl, last = pcall(vise.native.call, "PLAYER::GET_PLAYERS_LAST_VEHICLE", "->h")
-    if not (okl and exists(last)) then say("O ultimo carro que voce usou nao existe mais.") return end
-    bring(last, "o ultimo carro")
+    if not (okl and exists(last)) then say(tr("last_missing")) return end
+    bring(last, "last")
 end
 
 -- ponto de rua perto do jogador (mesmo metodo do app de taxi do VODKA)
@@ -542,7 +1191,7 @@ local function tick_car(dt)
     car.t += dt
     if car.t > 6 or not exists(car.veh) then
         car = { phase = "idle" }
-        say("Nao achei uma rua livre aqui perto. Va para perto de uma rua e tente de novo.")
+        say(tr("no_road"))
         return
     end
     local ped = player_ped()
@@ -586,21 +1235,20 @@ function settle_car(dt)
     if car.settle < 1.5 then return end
     local what = car.what
     car = { phase = "idle" }
-    what = what or "seu carro"
-    say(string.upper(string.sub(what, 1, 1)) .. string.sub(what, 2) .. " esta na rua ao lado.")
+    say(tr(if what == "last" then "last_arrived" else "mine_arrived"))
 end
 
 local function mark_current_car()
     local ped = player_ped()
     if not ped then return end
     local veh = current_vehicle(ped)
-    if not veh then say("Entre no carro que voce quer marcar como seu.") return end
+    if not veh then say(tr("mark_enter")) return end
     local m = model_of(veh)
-    if not m then say("Nao consegui ler o modelo deste carro.") return end
+    if not m then say(tr("mark_fail")) return end
     local key = char_key(ped)
     vise.storage.set("car_" .. key, m)
     my_car[key] = veh
-    say("Este carro agora e o carro deste personagem. 'Chamar meu carro' vai trazer ele.")
+    say(tr("mark_done"))
 end
 
 local function ped_in_vehicle()
@@ -622,14 +1270,14 @@ local pending = nil   -- "menu" | "next": espera 1 tick depois do flow_refresh
 local function open(rows, acts)
     actions = acts
     local ok, err = ListMenu.open(rows, { highlight = 1 })
-    if not ok then say("Erro ao abrir a lista: " .. tostring(err)) end
+    if not ok then say(tr("menu_error", tostring(err))) end
 end
 
 local open_list, open_points
 
 local function open_cars()
     view = "cars"
-    open({ "CHAMAR MEU CARRO", "CHAMAR O ULTIMO CARRO", "VOLTAR" },
+    open({ tr("my_car"), tr("last_car"), tr("back") },
         { call_my_car, call_last_car, function() open_list() end })
 end
 
@@ -685,7 +1333,7 @@ local function home_for_now()
 end
 
 local function go_home(h)
-    start_warp({ name = h.name, p = { h.p } }, 1)
+    start_warp({ name = tr(h.key), p = { h.p } }, 1)
 end
 
 function open_list()
@@ -694,28 +1342,28 @@ function open_list()
     cur_page = math.clamp(cur_page, 1, pages)
     local rows, acts = {}, {}
     if ped_in_vehicle() then
-        table.insert(rows, "MARCAR ESTE CARRO COMO MEU")
+        table.insert(rows, tr("mark"))
         table.insert(acts, mark_current_car)
     else
-        table.insert(rows, "CHAMAR CARRO")
+        table.insert(rows, tr("call_car"))
         table.insert(acts, function() open_cars() end)
     end
     local home = home_for_now()
     if home then
-        table.insert(rows, "IR PARA CASA: " .. home.name)
+        table.insert(rows, tr("home", tr(home.key)))
         table.insert(acts, function() go_home(home) end)
     else
-        table.insert(rows, { text = "IR PARA CASA (CAPITULO DESCONHECIDO)", enabled = false })
+        table.insert(rows, { text = tr("home_unknown"), enabled = false })
         table.insert(acts, false)
     end
     if #avail == 0 then
-        table.insert(rows, { text = "NENHUMA MISSAO DISPONIVEL AGORA", enabled = false })
+        table.insert(rows, { text = tr("none"), enabled = false })
         table.insert(acts, false)
     end
     for i = (cur_page - 1) * PAGE + 1, math.min(#avail, cur_page * PAGE) do
         local m = avail[i]
         if #m.p == 0 then
-            table.insert(rows, { text = label(m) .. " (SEM LOCAL)", enabled = false })
+            table.insert(rows, { text = tr("noloc", label(m)), enabled = false })
             table.insert(acts, false)
         else
             table.insert(rows, label(m))
@@ -725,14 +1373,14 @@ function open_list()
         end
     end
     if cur_page < pages then
-        table.insert(rows, string.format("PROXIMA PAGINA (%d/%d)", cur_page + 1, pages))
+        table.insert(rows, tr("next_page", cur_page + 1, pages))
         table.insert(acts, function() cur_page += 1; open_list() end)
     end
     if cur_page > 1 then
-        table.insert(rows, string.format("PAGINA ANTERIOR (%d/%d)", cur_page - 1, pages))
+        table.insert(rows, tr("prev_page", cur_page - 1, pages))
         table.insert(acts, function() cur_page -= 1; open_list() end)
     end
-    table.insert(rows, "FECHAR")
+    table.insert(rows, tr("close"))
     table.insert(acts, function() view = nil end)
     open(rows, acts)
 end
@@ -741,18 +1389,19 @@ function open_points()
     view = "points"
     local rows, acts = {}, {}
     for i = 1, #cur_m.p do
-        table.insert(rows, string.upper(string.format("%s - PONTO %d", cur_m.name, i)))
+        table.insert(rows, tr("point", cur_m.name, i))
         table.insert(acts, function() start_warp(cur_m, i) end)
     end
-    table.insert(rows, "VOLTAR")
+    table.insert(rows, tr("back"))
     table.insert(acts, function() open_list() end)
     open(rows, acts)
 end
 
 local function request(kind)
+    detect_lang()
     local api = (vise :: any).story
     if type(api) ~= "table" or type(api.flow_refresh) ~= "function" then
-        say("Este VISE nao informa as missoes da historia (vise.story indisponivel).")
+        say(tr("no_story"))
         return
     end
     pcall(api.flow_refresh)
@@ -765,11 +1414,11 @@ local function finish_request()
     local list = available()
     if kind == "menu" then
         avail = list or {}
-        if list == nil then say("O jogo ainda nao informou as missoes (espere o save carregar).") end
+        if list == nil then say(tr("not_ready_menu")) end
         cur_page = 1
         if ListMenu then open_list() end
     else
-        if list == nil then say("O jogo ainda nao informou as missoes. Espere carregar o save e tente de novo.") return end
+        if list == nil then say(tr("not_ready")) return end
         avail = list
         for _, m in avail do
             if m.n and #m.p > 0 then
@@ -777,14 +1426,15 @@ local function finish_request()
                 return
             end
         end
-        say("Nenhuma missao principal com local disponivel agora.")
+        say(tr("no_main"))
     end
 end
 
 ---------------------------------------------------------------------------
-vise.log(string.format("GTA VI Story Mode v1.0.0: %d missoes no catalogo (PAGEUP ou SETA ESQ + Y menu, PAGEDOWN principal)", #M))
+vise.log(string.format("GTA VI Story Mode v1.1.1: %d missoes no catalogo (PAGEUP ou SETA ESQ + Y menu, PAGEDOWN principal)", #M))
 
 vise.on_tick(function(dt)
+    if lang_logged == nil then detect_lang() end
     local safe_dt = if type(dt) == "number" and dt > 0 and dt < 1 then dt else 0.033
     tick_warp(safe_dt)
     tick_car(safe_dt)
@@ -798,14 +1448,14 @@ vise.on_tick(function(dt)
         elseif ev == "back" then
             if view == "points" or view == "cars" then open_list() else view = nil end
         elseif ev == "blocked" then
-            say("Essa opcao nao tem local fixo / esta indisponivel.")
+            say(tr("blocked"))
         end
     end
 
     if pending then
         finish_request()
     elseif vise.input.just_pressed(KEY_MENU) or pad_combo() then
-        if not ListMenu then say("Menu indisponivel (falta scripts/lib/list_menu_helpers.luau).")
+        if not ListMenu then say(tr("no_lib"))
         elseif ListMenu.is_open() then ListMenu.close(); view = nil
         else request("menu") end
     elseif vise.input.just_pressed(KEY_NEXT) then
