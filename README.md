@@ -1,4 +1,4 @@
-# GTA VI Story Mode v1.0.0
+# GTA VI Story Mode v1.1.1
 
 *Versão em português abaixo.*
 
@@ -9,10 +9,11 @@ A Luau script for **VISE** that makes GTA VI's story easier to play: a menu with
 - **Available missions:** only the missions the game marks as unlocked in your save. Main missions come first (story order), then optional ones. Pick one and you are teleported to its start. Missions with several start points let you choose one.
 - **Doesn't touch your progress:** the script only reads the story state and teleports. The mission starts normally at its marker.
 - **Call car** (free, no app, no money):
-  - *Call my car:* brings your character's car to a nearby street. Jason's default is the '70 Vapid Ganado. Sit in any car and pick **"Marcar este carro como meu"** (mark this car as mine) to use that one instead. It is saved per character.
+  - *Call my car:* brings your character's car to a nearby street. Jason's default is the '70 Vapid Ganado. Sit in any car and pick **"Mark this car as mine"** to use that one instead. It is saved per character.
   - *Call last car:* brings the last vehicle you used.
   - It never spawns a new car; it moves your existing one, mods included.
 - **Go home:** teleports you to the current chapter's safehouse, to sleep or save.
+- **Your game's language:** menus and messages follow the game language automatically: English, Português (Brasil), Español, Français, Deutsch, Italiano, Polski, Русский, 日本語, 한국어, 简体中文 and 繁體中文. Other languages fall back to English. Mission names stay in English.
 
 ## Controls
 
@@ -31,15 +32,14 @@ A Luau script for **VISE** that makes GTA VI's story easier to play: a menu with
 ## Install
 
 1. Copy this package's `scripts` folder into the launcher folder (next to `vise.ini` and `vise_core.dll`), merging with the existing `scripts` folder.
-2. Start the game. Check `vise.log` for `GTA VI Story Mode v1.0.0: 136 missoes no catalogo`.
+2. Start the game. Check `vise.log` for `GTA VI Story Mode v1.1.1: 136 missoes no catalogo`.
 
 ## Notes
 
 - **Back up your saves** first.
 - Teleport works **on foot only** and is blocked **during a mission**.
-- Greyed missions ("SEM LOCAL") start from a phone call, an ATM or automatically, so they have no fixed start point.
+- Greyed missions ("no location") start from a phone call, an ATM or automatically, so they have no fixed start point.
 - A car that is far away or stored is not loaded by the game and can't be called.
-- Menu text is in Brazilian Portuguese.
 
 ## Credits
 
@@ -49,7 +49,7 @@ A Luau script for **VISE** that makes GTA VI's story easier to play: a menu with
 
 ---
 
-# GTA VI Story Mode v1.0.0 (Português)
+# GTA VI Story Mode v1.1.1 (Português)
 
 Script Luau para o **VISE** que deixa a história do GTA VI mais prática: um menu com as missões **disponíveis agora** no seu save e teleporte direto para o início de cada uma, além de chamar seu carro e voltar para casa para dormir.
 
@@ -62,6 +62,7 @@ Script Luau para o **VISE** que deixa a história do GTA VI mais prática: um me
   - *Chamar o último carro:* traz o último veículo que você usou.
   - Nunca cria carro novo, só traz um que já existe no mundo, com as suas modificações.
 - **Ir para casa:** teleporta para a casa do capítulo atual (casa do Jason, motel, apartamento em Vice City, Ocean Beach ou cobertura), para dormir ou salvar.
+- **No idioma do seu jogo:** menus e mensagens seguem o idioma do jogo automaticamente: inglês, português (Brasil), espanhol, francês, alemão, italiano, polonês, russo, japonês, coreano, chinês simplificado e chinês tradicional. Outros idiomas usam inglês. Os nomes das missões ficam em inglês.
 
 ## Controles
 
@@ -82,7 +83,7 @@ Script Luau para o **VISE** que deixa a história do GTA VI mais prática: um me
 1. Copie a pasta `scripts` deste pacote para a pasta do launcher (onde estão o `vise.ini` e o `vise_core.dll`). Se perguntar, mescle com a pasta `scripts` que já existe.
    - O resultado deve ser `scripts\gta_vi_story_mode.luau` e `scripts\lib\list_menu_helpers.luau`.
    - Se você já tem o `list_menu_helpers.luau` (vem com o VISE), pode manter o seu.
-2. Abra o jogo. O script carrega sozinho. No `vise.log` deve aparecer `GTA VI Story Mode v1.0.0: 136 missoes no catalogo`.
+2. Abra o jogo. O script carrega sozinho. No `vise.log` deve aparecer `GTA VI Story Mode v1.1.1: 136 missoes no catalogo`.
 
 ## Avisos
 
@@ -98,6 +99,14 @@ Script Luau para o **VISE** que deixa a história do GTA VI mais prática: um me
 - `scripts/lib/list_menu_helpers.luau`: do **VISE** (MIT, © 2026 letilav0). Licença em `licenses/`.
 - Lista de missões: comunidade do GTA VI.
 - Mod: **CapraCoding**.
+
+---
+
+## Changelog
+
+- **1.1.1** — Language is checked every time the menu opens, so changing the game language works without restarting. / O idioma é conferido sempre que o menu abre, então trocar o idioma do jogo funciona sem reiniciar.
+- **1.1.0** — Menus and messages translated into 12 languages, picked automatically from the game language. / Menus e mensagens traduzidos para 12 idiomas, escolhidos automaticamente pelo idioma do jogo.
+- **1.0.0** — First release. / Primeira versão.
 
 ---
 
